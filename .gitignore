@@ -1,0 +1,8 @@
+# Publish only reviewed project documents. Keep personal data outside Git.
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/DESIGN.md
+!/START-HERE.md
+!/EXPERIMENT.md
