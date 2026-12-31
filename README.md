@@ -6,7 +6,7 @@
 
 本项目把常规知识和希望 AI 记住的协作方式保存在可搬走的 `Library` 文件夹中。直接编辑 Markdown 和原格式附件即可使用。建库和校验备份时可用本仓库的工具。AI 助手是另一个规划中的检索 Agent，两个项目可以独立使用。当前没有 AI 常驻进程、自动同步或 MCP 服务。
 
-**开源范围**　[管理技能](skills/manage-library/SKILL.md)、[分类规则](说明书/归档规范.md)、10 种空白模板的生成器、校验及本地备份。资料以文件和目录存储，目前没有运行中的数据库服务。上传代码前请读[开源检查](说明书/开源检查.md)。
+**开源范围**　[知识拾取](skills/knowledge-capture/SKILL.md)、[管理技能](skills/manage-library/SKILL.md)、[分类规则](说明书/归档规范.md)、10 种空白模板的生成器、校验及本地备份。资料以文件和目录存储，目前没有运行中的数据库服务。上传代码前请读[开源检查](说明书/开源检查.md)。
 
 ## 快速试用
 
@@ -33,12 +33,17 @@ python3 carrymind.py check
 │   │   └── 90 模板/           Obsidian 使用的空白模板
 │   └── 管理工具/               本仓库
 │       ├── 说明书/             首页、使用指南、记录规范、隐私与备份
+│       ├── skills/knowledge-capture/
 │       └── skills/manage-library/
 ├── 02 AI 助手/
 └── 03 Ideas/
 ```
 
 打开[说明书首页](说明书/首页.md)查阅操作方法。日常在 Library 内工作，选择 Obsidian 时只打开 Library。整理资料时请助手使用[管理技能](skills/manage-library/SKILL.md)，并以与库并列的 `agent.md` 作为分类依据。技能与说明书不会随私人资料一起备份。
+
+## 收集与核实对话中的新信息
+
+[知识拾取技能](skills/knowledge-capture/SKILL.md) 支持任务收尾时写入私有候选，以及由用户或定时执行器发起的只读复查。脚本负责防止同一来源和主题重复投递，调用的 Agent 负责核实原文、判断冲突。安装不会开启聊天监听或定时任务。用法见[使用指南](说明书/使用指南.md)。
 
 ## 哪些资料值得放进 Library
 
@@ -59,7 +64,7 @@ python3 carrymind.py check
 | `python3 carrymind.py init` | 只新建资料库，另在父目录生成规范，保留已有规则 |
 | `python3 carrymind.py check` | 只读检查标准目录，提示上层散落文件。自定义门类需人工核对 |
 | `python3 carrymind.py backup` | 保存独立副本到个人主目录的「全知领域备份」，可用 `--to` 指定其他父目录 |
-| `python3 -m unittest -v test_carrymind` | 在临时目录验证建库、归类检查、备份和恢复 |
+| `python3 -m unittest -v` | 在临时目录验证建库、归类检查、备份和恢复 |
 
 macOS 也可双击「备份知识库.command」。备份包含隐藏设置，未加密。操作步骤见[隐私与备份](说明书/隐私与备份.md)。
 

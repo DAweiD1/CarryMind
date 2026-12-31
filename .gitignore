@@ -21,3 +21,10 @@
 !/skills/manage-library/agents/openai.yaml
 !/说明书/开源检查.md
 !/说明书/归档规范.md
+!/skills/knowledge-capture/
+!/skills/knowledge-capture/SKILL.md
+!/skills/knowledge-capture/agents/
+!/skills/knowledge-capture/agents/openai.yaml
+!/skills/knowledge-capture/scripts/
+!/skills/knowledge-capture/scripts/capture.py
+!/test_capture.py
