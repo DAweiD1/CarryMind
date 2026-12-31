@@ -1,0 +1,4 @@
+interface:
+  display_name: "全知领域 · 管理知识库"
+  short_description: "按库内规范整理资料与长期记忆，检查错放文件、冲突及引用"
+  default_prompt: "使用 $manage-library 整理 Library 收件箱，核对归类，列出暂时无法确定去向的资料。"

@@ -1,4 +1,4 @@
-# Publish only reviewed project documents. Keep personal data outside Git.
+# Only publish reviewed project files. Keep personal data outside Git.
 *
 !/.gitignore
 !/README.md
@@ -6,3 +6,18 @@
 !/DESIGN.md
 !/START-HERE.md
 !/EXPERIMENT.md
+!/carrymind.py
+!/test_carrymind.py
+!/备份知识库.command
+!/说明书/
+!/说明书/首页.md
+!/说明书/使用指南.md
+!/说明书/隐私与备份.md
+!/说明书/记录规范.md
+!/skills/
+!/skills/manage-library/
+!/skills/manage-library/SKILL.md
+!/skills/manage-library/agents/
+!/skills/manage-library/agents/openai.yaml
+!/说明书/开源检查.md
+!/说明书/归档规范.md
