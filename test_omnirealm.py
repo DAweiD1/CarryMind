@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from urllib.parse import unquote
 
-import carrymind as cm
+import omnirealm as cm
 
 
 class LibraryTests(unittest.TestCase):

@@ -5,9 +5,9 @@ import tempfile
 import unittest
 import runpy
 
-import carrymind as cm
+import omnirealm as cm
 
-skill = runpy.run_path(str(Path(__file__).parent / "skills/library-capture/scripts/capture.py"))
+skill = runpy.run_path(str(Path(__file__).parent / "skills/omnirealm-capture/scripts/capture.py"))
 
 
 class CaptureTests(unittest.TestCase):

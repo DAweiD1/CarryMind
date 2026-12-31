@@ -3,13 +3,16 @@ from datetime import date, timedelta
 import json
 from pathlib import Path
 import runpy
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
-import carrymind as cm
+import omnirealm as cm
 
 SKILLS = Path(__file__).parent / "skills"
-lookup = runpy.run_path(str(SKILLS / "library-recall/scripts/recall.py"))["lookup"]
+lookup = runpy.run_path(str(SKILLS / "omnirealm-recall/scripts/recall.py"))["lookup"]
 PROJECT = "04 项目/进行中"
 PREF = "08 AI 长期记忆/回答偏好"
 CORR = "08 AI 长期记忆/用户更正"
@@ -110,9 +113,41 @@ class RecallTests(unittest.TestCase):
         result = lookup(self.root, ["01 常规知识/04 项目", "02 AI 长期记忆/回答偏好"], "校刊", "校刊")
         self.assertEqual(["偏好", "校刊"], [h["id"] for h in result["results"]])
 
+    def test_standalone_recall_and_capture(self):
+        # Install only the two everyday skills, with no management module next to them.
+        client = self.root.parent / "client"
+        for role in ("recall", "capture"):
+            name = "omnirealm-" + role
+            shutil.copytree(SKILLS / name, client / name)
+        self.note(PROJECT, "校刊", "九月交稿")
+
+        def call(role, *args, row=None):
+            script = client / ("omnirealm-" + role) / "scripts" / (role + ".py")
+            return json.loads(subprocess.check_output(
+                [sys.executable, "-I", "-B", str(script), "--library", str(self.root), *args],
+                cwd=client, input=json.dumps(row).encode() if row else None))
+
+        row = dict(kind="决定", source="虚构讨论", topic="稿纸规格", scope="编辑部", summary="统一使用 A4")
+        self.assertEqual("created", call("capture", "add", row=row)["result"])
+        self.assertEqual(1, len(call("capture", "review")["pending"]))
+        hits = call("recall", "--within", PROJECT, "--query", "校刊")["results"]
+        self.assertEqual("九月交稿", hits[0]["excerpt"])
+
+    def test_legacy_entrypoints(self):
+        for name in ("carrymind.py", "omnirealm.py"):
+            version = subprocess.check_output(
+                [sys.executable, "-B", str(SKILLS.parent / name), "--version"]).decode()
+            self.assertEqual(f"OmniRealm · 全知领域 {cm.VERSION}", version.strip())
+        old = runpy.run_path(str(SKILLS / "library-recall/scripts/recall.py"))
+        self.note(PROJECT, "校刊")
+        self.assertEqual(lookup(self.root, [PROJECT], "校刊"),
+                         old["lookup"](self.root, [PROJECT], "校刊"))
+        old_capture = runpy.run_path(str(SKILLS / "library-capture/scripts/capture.py"))
+        self.assertEqual([], old_capture["review"](*old_capture["locate"](self.root))["pending"])
+
     def test_old_capture_reuses_the_same_queue(self):
         old = runpy.run_path(str(SKILLS / "knowledge-capture/scripts/capture.py"))
-        new = runpy.run_path(str(SKILLS / "library-capture/scripts/capture.py"))
+        new = runpy.run_path(str(SKILLS / "omnirealm-capture/scripts/capture.py"))
         root, queue = old["locate"](self.root)
         row = dict(kind="项目", source="虚构记录", topic="校刊", scope="编辑部", summary="五月交稿")
         self.assertEqual("created", old["add"](root, queue, row)["result"])

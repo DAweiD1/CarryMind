@@ -1,8 +1,8 @@
 ---
 name: manage-library
-description: 兼容旧调用 $manage-library。新任务请使用 $library-manage。
+description: 兼容旧调用 $manage-library。新任务请使用 $omnirealm-manage。
 ---
 
 # 旧名称兼容入口
 
-只在用户或旧任务明确调用本名称时，读取并遵循同级的 [library-manage](../library-manage/SKILL.md)。以新技能真实目录为命令工作目录，保留原请求的范围和权限，不重复操作。缺少新目录时请安装完整的 library-manage 技能。
+只在用户或旧任务明确调用本名称时，读取并遵循同级的 [omnirealm-manage](../omnirealm-manage/SKILL.md)。以新技能真实目录为命令工作目录，保留原请求的范围和权限，不重复操作。缺少新目录时请安装完整的 omnirealm-manage 技能。

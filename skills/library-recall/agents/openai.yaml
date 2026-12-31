@@ -1,4 +1,7 @@
 interface:
-  display_name: "全知领域 · 查阅知识库"
-  short_description: "在指定目录查找项目资料、原文与适用的已确认记忆，返回出处"
-  default_prompt: "使用 $library-recall 只读查找本次任务获准使用的资料和有效记忆，标出来源与尚未核实之处。"
+  display_name: "旧名称 · library-recall"
+  short_description: "兼容旧任务的显式调用，新的请求请改用 omnirealm-recall 技能"
+  default_prompt: "使用 $library-recall 按原范围处理本次请求。"
+
+policy:
+  allow_implicit_invocation: false

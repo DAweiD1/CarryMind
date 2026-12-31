@@ -1,3 +1,3 @@
 #!/bin/zsh
 set -eu
-exec /usr/bin/python3 -B "${0:A:h}/carrymind.py" backup
+exec /usr/bin/python3 -B "${0:A:h}/omnirealm.py" backup

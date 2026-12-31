@@ -1,0 +1,4 @@
+interface:
+  display_name: "OmniRealm · 知识拾取"
+  short_description: "把对话中的新增知识放入收件箱，按来源复查重复、冲突和遗漏"
+  default_prompt: "使用 $omnirealm-capture 只读复查指定 Library 的对话候选，标出重复、冲突和缺失的依据。"

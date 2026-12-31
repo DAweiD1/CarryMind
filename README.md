@@ -1,22 +1,24 @@
-# 全知领域·一念万象尽知式
+# OmniRealm · 全知领域
 
 *Your memory. Any AI.*
 
-**当前版本 0.8.0 · 手动知识库**
+中文全称为「全知领域·一念万象尽知式」。
+
+**当前版本 0.8.1 · 手动知识库**
 
 本项目把常规知识和希望 AI 记住的协作方式保存在可搬走的 `Library` 文件夹中。直接编辑 Markdown 和原格式附件即可使用。建库和校验备份时可用本仓库的工具。AI 助手是另一个规划中的检索 Agent，两个项目可以独立使用。当前没有 AI 常驻进程、自动同步或 MCP 服务。
 
-**开源范围**　[知识检索](skills/library-recall/SKILL.md)、[知识拾取](skills/library-capture/SKILL.md)、[管理技能](skills/library-manage/SKILL.md)、[分类规则](说明书/归档规范.md)、13 种空白模板的生成器、校验及本地备份。资料以文件和目录存储，目前没有运行中的数据库服务。上传代码前请读[开源检查](说明书/开源检查.md)。
+**开源范围**　[知识检索](skills/omnirealm-recall/SKILL.md)、[知识拾取](skills/omnirealm-capture/SKILL.md)、[管理技能](skills/omnirealm-manage/SKILL.md)、[分类规则](说明书/归档规范.md)、13 种空白模板的生成器、校验及本地备份。资料以文件和目录存储，目前没有运行中的数据库服务。上传代码前请读[开源检查](说明书/开源检查.md)。
 
 ## 快速试用
 
 在一个独立的空工作目录中执行以下命令。需要 Git 和 Python 3.9 或更新版本，无需第三方运行依赖。
 
 ```sh
-git clone https://github.com/DAweiD1/CarryMind.git 管理工具
+git clone https://github.com/DAweiD1/OmniRealm.git 管理工具
 cd 管理工具
-python3 carrymind.py init
-python3 carrymind.py check
+python3 omnirealm.py init
+python3 omnirealm.py check
 ```
 
 默认在仓库外生成同级的 Library 和 agent.md。若已存在规则文件，建库时保留原文件。若已存在 Library，直接运行检查，不要重复建库。
@@ -41,28 +43,32 @@ python3 carrymind.py check
 │   │   └── 99 归档/
 │   └── 管理工具/               本仓库
 │       ├── 说明书/             首页、使用指南、记录规范、隐私与备份
-│       ├── skills/library-recall/
-│       ├── skills/library-capture/
-│       └── skills/library-manage/
+│       ├── skills/omnirealm-recall/
+│       ├── skills/omnirealm-capture/
+│       └── skills/omnirealm-manage/
 ├── 02 AI 助手/
 └── 03 Ideas/
 ```
 
-打开[说明书首页](说明书/首页.md)查阅操作方法。日常在 Library 内工作，选择 Obsidian 时只打开 Library。整理资料时请助手使用[管理技能](skills/library-manage/SKILL.md)，并以与库并列的 `agent.md` 作为分类依据。技能与说明书不会随私人资料一起备份。
+打开[说明书首页](说明书/首页.md)查阅操作方法。日常在 Library 内工作，选择 Obsidian 时只打开 Library。整理资料时请助手使用[管理技能](skills/omnirealm-manage/SKILL.md)，并以与库并列的 `agent.md` 作为分类依据。技能与说明书不会随私人资料一起备份。
 
 ## 用三个技能接续工作
 
 | 任务 | 技能 | 操作范围 |
 | --- | --- | --- |
-| 接手项目，查证以往决定和适用偏好 | [library-recall](skills/library-recall/SKILL.md) | 只读指定范围的 Markdown，返回笔记编号、相对路径、行号和出处 |
-| 收集新增信息，复查积压 | [library-capture](skills/library-capture/SKILL.md) | 写入收件箱，默认只读复查 |
-| 确认后整理归档，维护更正 | [library-manage](skills/library-manage/SKILL.md) | 按授权核实目标、引用和记忆状态 |
+| 接手项目，查证以往决定和适用偏好 | [omnirealm-recall](skills/omnirealm-recall/SKILL.md) | 只读指定范围的 Markdown，返回笔记编号、相对路径、行号和出处 |
+| 收集新增信息，复查积压 | [omnirealm-capture](skills/omnirealm-capture/SKILL.md) | 写入收件箱，默认只读复查 |
+| 确认后整理归档，维护更正 | [omnirealm-manage](skills/omnirealm-manage/SKILL.md) | 按授权核实目标、引用和记忆状态 |
 
 将所需的完整技能目录提供给客户端，指定同一份 Library 和允许访问的部分。客户端控制文件权限，检索参数用于缩小本次范围。技能不依赖 MCP 或常驻进程。
 
+### 只接入日常对话
+
+只需查询和收集时，安装 `skills/omnirealm-recall` 和 `skills/omnirealm-capture` 两个完整目录，包含脚本。指定现有 Library 的实际位置、允许检索的目录和收件箱写入权限。不要对已有库运行 init。需要正式归档或备份时再接入 `omnirealm-manage` 与管理工具。详见[本地客户端接入](说明书/使用指南.md)。
+
 ## 收集与核实对话中的新信息
 
-[知识拾取技能](skills/library-capture/SKILL.md) 支持任务收尾时写入私有候选，以及由用户或定时执行器发起的只读复查。脚本负责防止同一来源和主题重复投递，调用的 Agent 负责核实原文、判断冲突。安装不会开启聊天监听或定时任务。用法见[使用指南](说明书/使用指南.md)。
+[知识拾取技能](skills/omnirealm-capture/SKILL.md) 支持任务收尾时写入私有候选，以及由用户或定时执行器发起的只读复查。脚本负责防止同一来源和主题重复投递，调用的 Agent 负责核实原文、判断冲突。安装不会开启聊天监听或定时任务。用法见[使用指南](说明书/使用指南.md)。
 
 ## 哪些资料值得放进 Library
 
@@ -80,14 +86,16 @@ python3 carrymind.py check
 
 | 运行命令 | 作用 |
 | --- | --- |
-| `python3 carrymind.py init` | 只新建资料库，另在父目录生成规范，保留已有规则 |
-| `python3 carrymind.py check` | 只读检查标准目录，提示上层散落文件。自定义门类需人工核对 |
-| `python3 carrymind.py backup` | 保存独立副本到个人主目录的「全知领域备份」，可用 `--to` 指定其他父目录 |
+| `python3 omnirealm.py init` | 只新建资料库，另在父目录生成规范，保留已有规则 |
+| `python3 omnirealm.py check` | 只读检查标准目录，提示上层散落文件。自定义门类需人工核对 |
+| `python3 omnirealm.py backup` | 保存独立副本到个人主目录的「全知领域备份」，可用 `--to` 指定其他父目录 |
 | `python3 -m unittest -v` | 在临时目录验证建库、检索、拾取、备份和恢复 |
 
 macOS 也可双击「备份知识库.command」。备份包含隐藏设置，未加密。操作步骤见[隐私与备份](说明书/隐私与备份.md)。
 
 ## 从旧版迁移
+
+**0.8.0 → 0.8.1**　CarryMind 更名为 OmniRealm，主命令为 `python3 omnirealm.py`。三个技能使用 `omnirealm-recall`、`omnirealm-capture`、`omnirealm-manage`。现有 Library、笔记编号和备份位置保持不变。完整仓库保留 `carrymind.py` 和旧技能转接入口。独立安装时请复制完整的新版技能目录，更新客户端引用。已有 Git 克隆可以运行 `git remote set-url origin https://github.com/DAweiD1/OmniRealm.git`。
 
 **0.7.x → 0.8.0**　新增只读检索 `library-recall`。拾取和管理技能分别改名为 `library-capture` 与 `library-manage`。资料目录和候选格式不变。完整仓库保留旧名称 `knowledge-capture`、`manage-library` 和原拾取脚本入口。独立安装时请同时更新任务提示、脚本路径和安装目录，若继续使用旧入口，需在其旁放置对应的新技能目录。
 
@@ -101,10 +109,10 @@ macOS 也可双击「备份知识库.command」。备份包含隐藏设置，未
 
 更早的版本仍支持使用旧标记进行备份。迁移步骤如下。
 
-1. 备份旧库，用 `python3 carrymind.py init "新库路径"` 在空闲位置建立新版结构。
+1. 备份旧库，用 `python3 omnirealm.py init "新库路径"` 在空闲位置建立新版结构。
 2. 复制实际笔记、附件及自定义模板，保留编号和相对关系。迁入当前版时，把 0.1.x 的「08 记忆」归入「08 AI 长期记忆」，其余资料按分类表放入库根的相应分类。
 3. 手动合并修改过的随手记、旧索引、首页与设置。私人内容留在库内的业务目录，禁止写入公开说明。更新指向旧首页与索引的链接。
-4. 运行目录检查，核对原件、附件、引用和备份后再切换。程序版本见 `python3 carrymind.py --version`。
+4. 运行目录检查，核对原件、附件、引用和备份后再切换。程序版本见 `python3 omnirealm.py --version`。
 
 ## 五分钟体验未来的交接流程
 
@@ -158,7 +166,7 @@ flowchart TD
 - [ ] 验证用户撤回偏好后，旧摘要和重建的索引是否仍在使用它。
 - [ ] 用两个权限不同的客户端测试资料隔离，再决定具体的存储和模型方案。
 
-欢迎在 [Issues](https://github.com/DAweiD1/CarryMind/issues) 提交可复现的反例，写清输入、期望行为和实际结果。请使用虚构材料，避免上传私人聊天、工作文件和凭证。
+欢迎在 [Issues](https://github.com/DAweiD1/OmniRealm/issues) 提交可复现的反例，写清输入、期望行为和实际结果。请使用虚构材料，避免上传私人聊天、工作文件和凭证。
 
 ## 许可
 
