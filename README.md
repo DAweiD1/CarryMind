@@ -40,6 +40,16 @@ python3 carrymind.py check
 
 打开[说明书首页](说明书/首页.md)查阅操作方法。日常在 Library 内工作，选择 Obsidian 时只打开 Library。整理资料时请助手使用[管理技能](skills/manage-library/SKILL.md)，并以与库并列的 `agent.md` 作为分类依据。技能与说明书不会随私人资料一起备份。
 
+## 哪些资料值得放进 Library
+
+| 手头的任务 | 可以搭配的项目 | 建议留在本地的内容 |
+| --- | --- | --- |
+| 整理一门课 | [知识点总结与公式表](https://github.com/DAweiD1/lecture-kp-notes) | 把每讲的总结放入「学业 → 课程」，在笔记里记下原课件页码 |
+| 核对公司年报 | [无限工作台](https://github.com/DAweiD1/infinite-workbench-pdf-reading)并排阅读，[公司财务拆分](https://github.com/DAweiD1/company-financial-split-agent)整理底稿 | 把年份、披露位置和口径差异写进同一张资料卡 |
+| 准备网申 | [黄金闪点](https://github.com/DAweiD1/goldflash-form-filler)逐项填写 | 从「工作与实习 → 求职材料」挑选已核实的字段，手动填入插件的 Excel 模板 |
+
+以上项目各自运行。你可以自行选择要归档的文件，个人资料只保留在私人库中。
+
 ## 建库、检查、备份
 
 在管理工具目录使用 Python 3.9 或更新版本，无需安装依赖。默认目标为同级 Library。各命令也可在末尾指定库路径。
