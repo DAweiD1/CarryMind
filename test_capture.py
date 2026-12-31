@@ -7,7 +7,7 @@ import runpy
 
 import carrymind as cm
 
-skill = runpy.run_path(str(Path(__file__).parent / "skills/knowledge-capture/scripts/capture.py"))
+skill = runpy.run_path(str(Path(__file__).parent / "skills/library-capture/scripts/capture.py"))
 
 
 class CaptureTests(unittest.TestCase):

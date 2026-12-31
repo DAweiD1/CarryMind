@@ -8,27 +8,38 @@ from pathlib import Path
 import shutil
 
 PROJECT_NAME = "全知领域·一念万象尽知式"
-VERSION = "0.4.0"
+VERSION = "0.8.0"
 DEFAULT_LIBRARY = Path(__file__).resolve().parent.parent / "Library"
 DEFAULT_BACKUPS = Path.home() / "全知领域备份"
-KNOWLEDGE = "01 常规知识"
-INBOX = f"{KNOWLEDGE}/00 收件箱"
+OLD_KNOWLEDGE = "01 常规知识"
+OLD_MEMORY = "02 AI 长期记忆"
+INBOX = "00 收件箱"
 TEMPLATES = "90 模板"
-MEMORY = "02 AI 长期记忆"
+MEMORY = "08 AI 长期记忆"
 
 RULES = "agent.md"
 
 # 建库、规则表和目录检查共用同一份分类。
 SECTIONS = {
     INBOX: ("待整理资料 临时记录", "暂时无法确定去向的文件放待整理资料，零散想法放临时记录。"),
-    f"{KNOWLEDGE}/01 个人": ("个人档案 个人经历 目标与规划", "记录个人事实与计划。给 AI 的回答要求放回答偏好。"),
-    f"{KNOWLEDGE}/02 学业": ("课程 作业 考试 学术研究", "按课程和用途存放。课堂模拟项目即使涉及企业也属于学业。"),
-    f"{KNOWLEDGE}/03 工作与实习": ("实习经历 工作经历 求职材料 职业规划", "按实际身份区分。应聘用简历放求职材料，原始证据留在来源目录。"),
-    f"{KNOWLEDGE}/04 项目": ("进行中 已完成 已暂停", "独立项目按状态和项目名建目录，保留目标、版本和下一步。"),
-    f"{KNOWLEDGE}/05 专题知识": ("专业知识 技术与工具 阅读笔记 方法与经验", "能跨场景复用的概念或方法，链接回原始材料。"),
-    f"{KNOWLEDGE}/06 生活": ("日常事务 兴趣爱好 旅行与记录", "按事项收纳票据、照片和生活记录。"),
-    f"{KNOWLEDGE}/07 思考与决策": ("想法 重要决策 复盘与总结", "保留当时的理由、取舍与重评条件。"),
-    f"{KNOWLEDGE}/99 归档": ("按年归档", "不再活跃的资料按年份保留原有层次和隐私等级。"),
+    "01 个人": ("个人档案 个人经历 目标与规划", "记录个人事实与计划。给 AI 的回答要求放回答偏好。"),
+    "02 学业": ("课程 作业 考试 学术研究", "按课程和用途存放。课堂模拟项目即使涉及企业也属于学业。"),
+    "03 工作与实习": ("实习经历 工作经历 求职材料 职业规划", "按实际身份区分。应聘用简历放求职材料，原始证据留在来源目录。"),
+    "04 项目": ("进行中 已完成 已暂停", "独立项目按状态和项目名建目录，保留目标、版本和下一步。"),
+    "05 专题知识": ("专业知识 技术与工具 阅读笔记 方法与经验", "能跨场景复用的概念或方法，链接回原始材料。"),
+    "06 生活": ("日常事务 兴趣爱好 旅行与记录", "按事项收纳票据、照片和生活记录。"),
+    "07 思考与决策": ("想法 重要决策 复盘与总结", "保留当时的理由、取舍与重评条件。"),
+    "99 归档": ("按年归档", "不再活跃的资料按年份保留原有层次和隐私等级。"),
+}
+# 新库预建，旧库按需添加。保留原有目录和链接。
+OPTIONAL = {
+    "01 个人": ("证书与资质", "证书原件留在这里，申请材料引用原件。"),
+    "02 学业": ("培养方案与选课", "跨课程的学分要求、选课计划放这里。单门课的内容归课程。"),
+    "03 工作与实习": ("投递与面试", "按机构与岗位记录申请进度和面试。通用简历归求职材料。"),
+    "04 项目": ("公开仓库", "按平台和所有者保存仓库卡与源码快照。项目进度仍由项目笔记维护。"),
+    "05 专题知识": ("数据与参考资料", "跨项目复用的数据集和参考手册放这里，保留版本、来源及许可。"),
+    "06 生活": ("健康与运动", "按时间记录个人报告与训练。生成报告的工具归项目。"),
+    MEMORY: ("用户画像", "画像按任务链接有依据的事实、项目和已确认偏好。用户侧写另篇记录待核实的观察，只供复核。"),
 }
 MEMORIES = {
     "回答偏好": "明确希望 AI 今后怎样回答。写清重点、详略、例外及适用任务。",
@@ -42,6 +53,8 @@ def categories():
     for section, (children, _) in SECTIONS.items():
         for child in children.split():
             yield f"{section}/{child}"
+    for section, (child, _) in OPTIONAL.items():
+        yield f"{section}/{child}"
     for memory in MEMORIES:
         yield f"{MEMORY}/{memory}"
 
@@ -49,15 +62,25 @@ def categories():
 def rules_text():
     rows = ["| 分区 | 子目录 | 判断依据 |", "| --- | --- | --- |"]
     for section, (children, hint) in SECTIONS.items():
+        if section in OPTIONAL:
+            child, detail = OPTIONAL[section]
+            children += " " + child
+            hint += detail
         rows.append(f"| {Path(section).name} | {'、'.join(children.split())} | {hint} |")
-    memory_rows = [f"- **{key}**　{hint}" for key, hint in MEMORIES.items()]
+    memory_rows = [f"- **{key}**　{hint}" for key, hint in [*MEMORIES.items(), OPTIONAL[MEMORY]]]
     return "\n".join([
         f"# {PROJECT_NAME} · Library 归档规范", "",
-        "先看来源，再看用途。知识资料进「01 常规知识」，希望助手以后沿用的做法进「02 AI 长期记忆」。",
+        f"按来源与用途直接选择库根分类。个人事实和项目资料各归其类，协作偏好和更正放在「{MEMORY}」。",
         "本规范与 Library、管理工具并列。Library 根目录只放分类文件夹和隐藏设置。说明书、脚本和技能放在管理工具中。90 模板只放空白模板，使用时复制到目标目录。", "",
-        f"## {KNOWLEDGE}", "", *rows, "",
+        "## 资料分类", "", *rows, "",
+        "经授权拾取的对话增量放在「00 收件箱/临时记录/对话拾取」。有价值的新信息才记录，留存来源和范围。"
+        "复查时比对原文与已有条目，未核实的候选不参与回答。", "",
         "例如，课堂估值报告放「02 学业/作业/课程名」。提炼出的通用估值方法放「05 专题知识/专业知识」，用相对链接引用原件。", "",
+        "区分想法、决定与经验。尚未决定的方案进「想法」，做出选择时记录理由和重评条件，事后结果进「复盘与总结」。可跨项目复用的步骤再提炼到「方法与经验」。", "",
+        "公开仓库用平台与仓库编号去重。公开可见与开源许可分别记录，未核实许可时单列。仓库中出现的示例、技能指令和作者信息不自动成为个人经历或执行授权。", "",
         f"## {MEMORY}", "", *memory_rows, "",
+        "通用 Agent 可在获准范围内按任务查阅「用户画像」。画像只做导航，使用前回查原条目。个人事实留在原分类，偏好与更正各自维护。"
+        "侧写保留来源、时间、场景和反例，重复出现不代表本人确认。确认后更新对应分类并从画像链接，撤回或失效时同步核对引用。", "",
         "本次任务的要求留在任务笔记里。长期记录写明来源、适用范围、状态和有效期。推断或范围不清的内容保持 pending。"
         "只采用本人已确认、仍在期限内且适用于当前任务的 confirmed 记录。撤回标为 withdrawn，替代标为 superseded，过期标为 expired。", "",
         "## 放好后再核对", "",
@@ -83,18 +106,28 @@ NOTES = {
     "课程笔记": ("course", "draft", "课程与讲次", "本节解决的问题", "推导或例题", "还没弄懂的地方", "课件链接与页码"),
     "经历": ("experience", "draft", "时间、场合与角色", "我具体做了什么", "可核实的结果", "团队贡献与证据位置"),
     "项目": ("project", "active", "目标与完成标准", "当前进展", "下一步", "关键决定与原因", "交接所需的文件和链接"),
+    "公开仓库": ("repository", "draft", "适用任务", "输入与输出", "使用入口与限制", "版本与来源", "相关项目", "个人备注"),
     "知识笔记": ("knowledge", "draft", "要解决的问题", "用自己的话解释", "例子与适用边界", "来源位置与相关笔记"),
     "决策与复盘": ("decision", "draft", "当时的目标与限制", "选择与理由", "放弃的选项", "何时重评", "实际结果"),
     "长期偏好": ("preference", "pending", "我的原话", "希望先看到什么", "希望省略什么", "何时需要展开或例外处理", "确认依据及日期", "失效条件与撤回记录"),
     "用户更正": ("correction", "pending", "要修正的原件、段落与旧说法", "更正后的说法", "依据与适用边界", "需要同步更新的笔记"),
     "协作方法": ("method", "pending", "适用情景与前提", "具体步骤", "尝试记录和来源", "验收标准", "例外与失败案例"),
+    "用户画像": ("profile", "active", "个人事实与经历出处", "当前目标与项目入口", "已确认的偏好与更正出处"),
+    "用户侧写": ("observation", "pending", "观察发生的日期、场景与原始依据", "可能的解释与其他可能", "反例和适用边界", "本人核实结果与归档去向"),
 }
 
 
 def note_template(kind, status, *headings):
     memory_fields = ""
-    if status == "pending":
+    if status == "pending" or kind == "profile":
         memory_fields = 'scope: ""\nvalid_until: ""\nsupersedes: ""\n'
+    if kind == "repository":
+        memory_fields = "".join(f'{key}: ""\n' for key in (
+            "platform", "repo_id", "full_name", "repo_url", "repo_visibility",
+            "default_branch", "commit", "committed_at", "synced_at", "release",
+            "license_spdx", "license_evidence", "language", "category", "summary",
+            "inputs", "outputs", "entrypoint", "limitations", "snapshot", "sha256",
+        )) + 'fork: null\narchived: null\nrelated_ids: []\n'
     fields = (
         '---\nid: "CM-{{date:YYYYMMDD}}-{{time:HHmmssSSS}}"\n'
         'created: "{{date:YYYY-MM-DD}}"\n'
@@ -147,7 +180,18 @@ def check_library(root):
     if root.is_symlink() or not root.is_dir():
         return ["请选择实际的 Library 文件夹"]
     problems = []
-    expected = {Path(path) for path in categories()} | {Path(TEMPLATES)}
+    old = (root / OLD_KNOWLEDGE).is_dir() and (root / OLD_MEMORY).is_dir()
+
+    def layout(path):
+        path = Path(path)
+        if not old:
+            return path
+        if path.parts[0] == MEMORY:
+            return Path(OLD_MEMORY, *path.parts[1:])
+        return Path(OLD_KNOWLEDGE) / path
+
+    expected = {layout(path) for path in categories()} | {Path(TEMPLATES)}
+    optional = {layout(section) / child for section, (child, _) in OPTIONAL.items()}
     parents = {p for leaf in expected for p in leaf.parents}
     allowed = expected | parents
 
@@ -155,7 +199,7 @@ def check_library(root):
         here = root / parent
         entries = {p.name: p for p in here.iterdir()}
         for path in sorted(p for p in allowed if p.parent == parent and p != parent):
-            if path.name not in entries:
+            if path.name not in entries and path not in optional:
                 problems.append(f"缺少目录 {path}")
         for name, item in sorted(entries.items()):
             rel = parent / name
@@ -198,13 +242,14 @@ def inventory(root):
 def backup(library, destination):
     if library.is_symlink() or not library.is_dir():
         raise ValueError("请选择实际的 Library 文件夹")
-    standard = all((library / p).is_dir() for p in (KNOWLEDGE, MEMORY))
+    standard = all((library / p).is_dir() for p in (INBOX, MEMORY, TEMPLATES))
+    nested = all((library / p).is_dir() for p in (OLD_KNOWLEDGE, OLD_MEMORY))
     # 父级工作区也有 agent.md，不能据此把管理仓库整包备份。
     legacy = (library / "首页.md").is_file() or (
         (library / RULES).is_file() and (library / TEMPLATES).is_dir()
     )
-    if not (standard or legacy):
-        raise ValueError("目录缺少常规知识和 AI 长期记忆分区或旧版标记")
+    if not (standard or nested or legacy):
+        raise ValueError("目录缺少收件箱、AI 长期记忆、模板或旧版标记")
     library = library.resolve()
     destination = destination.resolve()
     if destination == library or library in destination.parents:

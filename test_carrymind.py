@@ -39,6 +39,36 @@ class LibraryTests(unittest.TestCase):
         self.assertFalse((saved / "agent.md").exists())
         self.assertFalse(cm.check_library(saved))
 
+    def test_optional_categories_on_existing_library(self):
+        for section, (child, _) in cm.OPTIONAL.items():
+            (self.library / section / child).rmdir()
+        self.assertEqual([], cm.check_library(self.library))
+        category = self.library / "04 项目" / "公开仓库"
+        category.write_text("sample")
+        self.assertTrue(any("预期为目录" in item for item in cm.check_library(self.library)))
+
+    def test_profile_and_observations_are_separate(self):
+        folder = self.library / cm.MEMORY / "用户画像"
+        self.assertEqual([], list(folder.iterdir()))
+        for name, kind, status in (("用户画像", "profile", "active"),
+                                   ("用户侧写", "observation", "pending")):
+            content = (self.library / cm.TEMPLATES / (name + ".md")).read_text(encoding="utf-8")
+            self.assertIn(f"type: {kind}\nstatus: {status}\nvisibility: private", content)
+            for field in ("source", "scope", "valid_until", "supersedes"):
+                self.assertIn(f'\n{field}: ""\n', content)
+        (folder / "观察.md").write_text("虚构观察", encoding="utf-8")
+        copy = cm.backup(self.library, self.backups)
+        self.assertEqual(cm.inventory(self.library), cm.inventory(copy))
+
+    def test_repository_card_is_blank_and_separate_from_project(self):
+        templates = self.library / cm.TEMPLATES
+        card = (templates / "公开仓库.md").read_text(encoding="utf-8")
+        self.assertIn("type: repository\nstatus: draft\nvisibility: private", card)
+        for field in ("repo_id", "commit", "license_spdx", "snapshot", "sha256"):
+            self.assertIn(f'\n{field}: ""\n', card)
+        self.assertIn("## 个人备注", card)
+        self.assertNotIn("repo_id:", (templates / "项目.md").read_text(encoding="utf-8"))
+
     def test_misplaced_rules(self):
         (self.library / "agent.md").touch()
         self.assertTrue(any("agent.md" in p for p in cm.check_library(self.library)))
@@ -48,7 +78,7 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(public.read_text(encoding="utf-8"), cm.rules_text() + "\n")
 
     def test_check_is_read_only(self):
-        misplaced = self.library / cm.KNOWLEDGE / "待核实.pdf"
+        misplaced = self.library / "待核实.pdf"
         misplaced.write_bytes(b"sample")
         (self.library / "未整理.md").touch()
         (self.library / cm.MEMORY / "回答偏好").rename(self.library / cm.MEMORY / "偏好")
@@ -57,6 +87,20 @@ class LibraryTests(unittest.TestCase):
         for item in ["未整理.md", "待核实.pdf", "回答偏好"]:
             self.assertIn(item, report)
         self.assertEqual(cm.inventory(self.library), before)
+
+    def test_flat_and_nested_layouts(self):
+        self.assertTrue((self.library / "00 收件箱").is_dir())
+        self.assertTrue((self.library / "08 AI 长期记忆").is_dir())
+        old = self.library / "01 常规知识"
+        old.mkdir()
+        for category in cm.SECTIONS:
+            (self.library / category).rename(old / category)
+        (self.library / cm.MEMORY).rename(self.library / "02 AI 长期记忆")
+        self.assertEqual([], cm.check_library(self.library))
+        saved = cm.backup(self.library, self.backups)
+        self.assertEqual(cm.inventory(self.library), cm.inventory(saved))
+        (self.library / "00 收件箱").mkdir()
+        self.assertTrue(cm.check_library(self.library))
 
     def test_legacy_backup(self):
         legacy = self.base / "旧库"
